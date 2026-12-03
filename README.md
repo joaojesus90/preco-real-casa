@@ -44,6 +44,8 @@ manifest.webmanifest, sw.js   instalação no ecrã inicial e abertura offline
 fonts/archivo.woff2           tipo de letra Archivo (licença OFL, em fonts/OFL.txt)
 icons/                        ícones da aplicação
 marca/                        logotipo Prisma Capital Imóveis (SVG e PNG)
+relatorio.js                  relatório PDF gerado no telemóvel (jsPDF, em vendor/)
+fonts/pdf/                    instâncias estáticas do Archivo para o PDF
 ```
 
 O script lê os códigos das categorias (trimestres, tipologias, etc.) a partir dos metadados de cada indicador, por isso não precisa de ser alterado quando o INE publica um trimestre novo. Antes de gravar, confirma que o resultado não está incompleto; se falhar, os dados anteriores ficam como estavam.

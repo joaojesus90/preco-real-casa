@@ -216,12 +216,12 @@ footer a{color:inherit}
 </div>
 
 <div class="barra" id="barra"><div>
-  <button class="s" id="pdf" type="button">PDF</button>
-  <button class="s" id="copiar" type="button">Copiar</button>
-  <button class="p" id="partilhar" type="button">Partilhar análise</button>
+  <button class="s" id="copiar" type="button">Copiar link</button>
+  <button class="p" id="partilhar" type="button">Partilhar PDF</button>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="relatorio.js" defer></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -486,6 +486,25 @@ footer a{color:inherit}
     $('resumoImp').innerHTML = `Análise de <b>${esc(zonaNome)}</b>, casas ${CASAS[r.cat]}${S.tip ? ', ' + esc(S.tip) : ''}${S.area ? ', <b>' + nf.format(S.area) + ' m²</b>' : ''}${S.pedido ? ', preço pedido <b>' + eur(S.pedido) + '</b>' : ''}. Preparada a ${dataHoje}.`;
     $('barra').classList.add('visivel');
 
+    const dataHoje2 = new Date().toLocaleDateString('pt-PT', {day: 'numeric', month: 'long', year: 'numeric'});
+    const gLocal = D.geo[S.local];
+    const pressup = [
+      gLocal.tipo === 'freguesia' ? 'Freguesia em ' + D.geo[gLocal.concelho].nome : 'Concelho',
+      'casas ' + B.casas,
+      S.area ? nf.format(S.area) + ' m² de área bruta privativa' : null,
+      S.pedido ? 'preço pedido ' + eur(S.pedido) : null,
+      'escrituras dos 12 meses até ao ' + trimestre
+    ].filter(Boolean).join(', ') + '.';
+    const difV = ped ? (ped / B.v - 1) * 100 : null;
+    MODELO = {
+      zona: zonaNome, data: dataHoje2, pressupostos: pressup, v: B.v, marcador: B.marcador, area: S.area, pedido: S.pedido,
+      ped, ref, dif: difV, difTexto: ped ? (Math.abs(difV) < 0.5 ? '0%' : pct(difV)) : '',
+      frase: ped ? `${Math.abs(difV) < 0.5 ? 'Igual à mediana' : difV > 0 ? 'Acima da mediana' : 'Abaixo da mediana'} das escrituras de casas ${B.casas} em ${zonaNome}.`
+                 : `Mediana das escrituras de casas ${B.casas} em ${zonaNome}.`,
+      q: D.quartis_concelho.valores[r.conc], qPeriodo: D.quartis_concelho.periodo, concelho: D.geo[r.conc].nome,
+      notas: r.notas, linhas, serie, serieCasas: CASAS[r.cat], trimestres: D.trimestres, url: location.href
+    };
+    agendarPDF();
     resumo = [
       `Prisma Capital Imóveis | Análise de preço: ${zonaNome}`,
       `Mediana das escrituras (casas ${B.casas}, 12 meses até ao ${trimestre}): ${m2(B.v)}`,
@@ -498,13 +517,47 @@ footer a{color:inherit}
   // ---------- Partilha ----------
   function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1800); }
   async function copiar(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch { toast('Não foi possível copiar'); } }
+  // ---------- PDF: gerado com antecedência, para a partilha abrir logo ao toque ----------
+  let MODELO = null, temporizador = null;
+  const PDF = {chave: null, ficheiro: null, promessa: null};
+  const nomeFicheiro = () => ('Prisma - Analise ' + MODELO.zona).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() + '.pdf';
+  function gerarPDF() {
+    const chave = location.search, modelo = {...MODELO, url: location.href}, nome = nomeFicheiro();
+    PDF.chave = chave; PDF.ficheiro = null;
+    PDF.promessa = window.PrismaPDF.gerar(modelo).then(blob => {
+      const f = new File([blob], nome, {type: 'application/pdf'});
+      if (PDF.chave === chave) PDF.ficheiro = f;
+      return f;
+    });
+    return PDF.promessa;
+  }
+  function agendarPDF() {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => { if (window.PrismaPDF) gerarPDF().catch(e => console.error("PDF", e)); }, 450);
+  }
+  const partilhaFicheiros = (() => {
+    try { return !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'a.pdf', {type: 'application/pdf'})]})); } catch { return false; }
+  })();
+  if (!partilhaFicheiros) $('partilhar').textContent = 'Descarregar PDF';
+  function descarregar(f) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('PDF descarregado');
+  }
   $('partilhar').onclick = async () => {
-    const dados = {title: 'Prisma Capital Imóveis, Preço Real', text: resumo, url: location.href};
-    if (navigator.share) { try { await navigator.share(dados); } catch (e) { if (e.name !== 'AbortError') copiar(resumo + '\n' + location.href, 'Resumo e link copiados'); } }
-    else copiar(resumo + '\n' + location.href, 'Resumo e link copiados');
+    if (!MODELO || !window.PrismaPDF) return;
+    const b = $('partilhar'), rotulo = b.textContent;
+    let f = PDF.chave === location.search ? PDF.ficheiro : null;
+    try {
+      if (!f) { b.textContent = 'A preparar o PDF…'; f = await (PDF.chave === location.search && PDF.promessa ? PDF.promessa : gerarPDF()); }
+    } catch { b.textContent = rotulo; toast('Não foi possível gerar o PDF. Tenta outra vez.'); return; }
+    b.textContent = rotulo;
+    if (partilhaFicheiros) {
+      try { await navigator.share({files: [f], title: 'Análise de preço: ' + MODELO.zona, text: 'Análise de preço Prisma Capital Imóveis: ' + MODELO.zona}); }
+      catch (e) { if (e.name !== 'AbortError') descarregar(f); }
+    } else descarregar(f);
   };
-  $('pdf').onclick = () => window.print();
-  $('copiar').onclick = () => copiar(resumo + '\n' + location.href, 'Copiado');
+  $('copiar').onclick = () => copiar(resumo + '\n' + location.href, 'Resumo e link copiados');
 
   // ---------- Endereço partilhável ----------
   function guardarURL() {

@@ -1,4 +1,4 @@
-# Prisma Capital Imóveis, Preço Real, versão 1.2
+# Prisma Capital Imóveis, Preço Real, versão 1.3
 
 *Dezembro de 2026*
 
@@ -31,8 +31,8 @@ A página mostra:
 - ✅ o valor de referência em euros para essa área;
 - ✅ a evolução nos últimos dois anos (arrasta o dedo no gráfico para ver cada trimestre) e quantas casas se venderam;
 - ✅ quanto os bancos estão a avaliar, em média, nesse concelho;
-- ✅ o botão **Partilhar análise**, que abre o WhatsApp, o email ou outra aplicação com o resumo e o link;
-- ✅ o botão **PDF**, que gera uma análise de uma ou duas páginas com o logotipo da Prisma Capital, pronta a enviar a um cliente.
+- ✅ o botão **Partilhar PDF**, que cria uma análise de uma página com a marca da Prisma Capital e a envia diretamente pelo WhatsApp, email ou outra aplicação (no computador, o PDF é descarregado);
+- ✅ o botão **Copiar link**, para quem preferir abrir a análise interativa.
 
 O endereço da página guarda o que preencheste, por isso podes partilhar o link de uma análise.
 
