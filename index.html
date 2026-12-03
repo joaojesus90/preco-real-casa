@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Preço Real da Casa</title>
+<title>Prisma Capital Imóveis, Preço Real</title>
 <meta name="description" content="Compara o preço pedido com o que se pagou de facto nas escrituras da zona. Dados do INE e da Autoridade Tributária.">
 <meta name="theme-color" content="#F2F4F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14213D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0F1730" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Preço Real">
+<meta name="apple-mobile-web-app-title" content="Prisma">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Archivo";src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{
-  --tinta:#14213D; --fita:#F5C518; --fita-escura:#D9A90B; --papel:#F2F4F7; --folha:#FFFFFF;
+  --tinta:#16213A; --fita:#FFB020; --fita-escura:#D98E00; --prisma:#2F4BFF; --prisma-claro:#7C8CFF; --face:var(--tinta); --papel:#F2F4F7; --folha:#FFFFFF;
   --selo:#C8102E; --justo:#1A7F5A; --nevoa:#5B6577; --risco:#D8DDE5;
   --bg:var(--papel); --fg:var(--tinta); --sup:var(--folha); --muted:var(--nevoa); --line:var(--risco);
   --safe-b:env(safe-area-inset-bottom,0px);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0F1A31; --fg:#EEF1F6; --sup:#17254A; --muted:#9AA6BC; --line:#2A3961; --selo:#FF5A6E; --justo:#3DD39A}
+  :root{--bg:#0F1730; --fg:#EEF1F6; --sup:#18234A; --muted:#9AA6BC; --line:#2A3961; --selo:#FF5A6E; --justo:#3DD39A; --face:var(--prisma-claro)}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -33,10 +33,15 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--fita);outline-offset:2px;border-radius:6px}
 .wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px calc(110px + var(--safe-b))}
 
-/* Cabeçalho: o nome da ferramenta, estreito e pesado */
-.marca{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 18px}
-.marca h1{margin:0;font-size:1.05rem;font-weight:800;font-stretch:72%;letter-spacing:.01em}
-.marca span{font-size:.8rem;color:var(--muted)}
+/* Marca Prisma Capital: símbolo + nome condensado */
+.marca{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
+.logo svg{width:44px;height:44px;flex:none}
+.logo .f2{fill:var(--face)}
+.logo b{display:block;font-weight:850;font-stretch:62%;font-size:2.15rem;line-height:.82;letter-spacing:.005em}
+.logo small{display:block;font-weight:500;font-stretch:125%;font-size:.7rem;margin-top:4px;letter-spacing:.02em}
+.produto{text-align:right;font-size:.78rem;color:var(--muted);line-height:1.25}
+.produto b{display:block;color:var(--fg);font-weight:800;font-stretch:72%;font-size:1rem}
 
 /* Pesquisa de local */
 .busca{position:relative}
@@ -61,7 +66,7 @@ button,input{font:inherit;color:inherit}
 .linha{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .linha::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:42px;padding:0 15px;border-radius:99px;border:0;background:var(--sup);box-shadow:0 0 0 1px var(--line) inset;font-weight:600;font-size:.95rem;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+.chip[aria-pressed="true"]{background:var(--prisma);color:#fff;box-shadow:none}
 .chip:disabled{opacity:.4}
 .sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
 .campos{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:12px}
@@ -153,12 +158,33 @@ footer a{color:inherit}
   .fita{margin-left:0;margin-right:0}
   .fita .tape{border-radius:6px}
 }
+@media print{
+  :root{--bg:#fff;--fg:#16213A;--sup:#fff;--muted:#5B6577;--line:#D8DDE5;--face:#16213A}
+  body{font-size:12pt;min-height:0}
+  .wrap{display:block;max-width:none;padding:0}
+  .busca,.linha,.campos,.barra,.toast,.grafico .eixo span+span,.saber summary::after{display:none!important}
+  .resumo-impressao{display:block!important}
+  .saber{display:block}.saber>*{display:block}
+  .fita{margin:24px 0 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fita .tape,.numero,.logo svg,.grafico svg,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .numero{font-size:64pt}
+  .factos div,.grafico{break-inside:avoid}
+  @page{margin:16mm}
+}
+.resumo-impressao{display:none;margin:0 0 6px;font-size:.95rem;color:var(--muted)}
+.resumo-impressao b{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="marca"><h1>Preço Real da Casa</h1><span>escrituras, não anúncios</span></div>
+  <header class="marca">
+    <div class="logo" role="img" aria-label="Prisma Capital Imóveis">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path class="f2" d="M50 6 L94 44 V94 H50Z"/><path d="M50 6 L6 44 V94 H50Z" fill="#2F4BFF"/><path d="M50 58 L64 94 H36Z" fill="#FFB020"/></svg>
+      <span><b>PRISMA</b><small>Capital Imóveis</small></span>
+    </div>
+    <div class="produto"><b>Preço Real</b>escrituras, não anúncios</div>
+  </header>
 
   <section class="controlos" aria-label="Dados da casa">
     <div class="busca" id="busca">
@@ -185,10 +211,12 @@ footer a{color:inherit}
     </div>
   </section>
 
+  <p class="resumo-impressao" id="resumoImp"></p>
   <main class="resultado" id="out" aria-live="polite"></main>
 </div>
 
 <div class="barra" id="barra"><div>
+  <button class="s" id="pdf" type="button">PDF</button>
   <button class="s" id="copiar" type="button">Copiar</button>
   <button class="p" id="partilhar" type="button">Partilhar análise</button>
 </div></div>
@@ -442,10 +470,12 @@ footer a{color:inherit}
         <a href="${D.fontes.avaliacao}" target="_blank" rel="noopener">Inquérito à Avaliação Bancária na Habitação</a>. Dados recolhidos a
         ${new Date(D.gerado_em).toLocaleDateString('pt-PT', {day: 'numeric', month: 'long', year: 'numeric'})}. Ferramenta informativa, não substitui uma avaliação profissional.</footer>`;
     ligarGrafico(serie);
+    const dataHoje = new Date().toLocaleDateString('pt-PT', {day: 'numeric', month: 'long', year: 'numeric'});
+    $('resumoImp').innerHTML = `Análise de <b>${esc(zonaNome)}</b>, casas ${CASAS[r.cat]}${S.tip ? ', ' + esc(S.tip) : ''}${S.area ? ', <b>' + nf.format(S.area) + ' m²</b>' : ''}${S.pedido ? ', preço pedido <b>' + eur(S.pedido) + '</b>' : ''}. Preparada a ${dataHoje}.`;
     $('barra').classList.add('visivel');
 
     resumo = [
-      `Preço Real da Casa: ${zonaNome}`,
+      `Prisma Capital Imóveis | Análise de preço: ${zonaNome}`,
       `Mediana das escrituras (casas ${CASAS[r.cat]}, 12 meses até ao ${trimestre}): ${m2(r.v)}`,
       ref ? `Referência para ${nf.format(S.area)} m²: ${eur(ref)}` : null,
       ped ? `Pedido: ${eur(S.pedido)} (${m2(ped)}), ${pct((ped / r.v - 1) * 100)} face à mediana` : null,
@@ -457,10 +487,11 @@ footer a{color:inherit}
   function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1800); }
   async function copiar(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch { toast('Não foi possível copiar'); } }
   $('partilhar').onclick = async () => {
-    const dados = {title: 'Preço Real da Casa', text: resumo, url: location.href};
+    const dados = {title: 'Prisma Capital Imóveis, Preço Real', text: resumo, url: location.href};
     if (navigator.share) { try { await navigator.share(dados); } catch (e) { if (e.name !== 'AbortError') copiar(resumo + '\n' + location.href, 'Resumo e link copiados'); } }
     else copiar(resumo + '\n' + location.href, 'Resumo e link copiados');
   };
+  $('pdf').onclick = () => window.print();
   $('copiar').onclick = () => copiar(resumo + '\n' + location.href, 'Copiado');
 
   // ---------- Endereço partilhável ----------

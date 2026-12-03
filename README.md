@@ -1,4 +1,4 @@
-# Preço Real da Casa
+# Prisma Capital Imóveis, Preço Real
 
 Página simples que mostra quanto se pagou, de facto, por metro quadrado numa freguesia ou concelho, com base em **escrituras reais** e não em preços pedidos em anúncios.
 
@@ -43,6 +43,7 @@ index.html                    a página (HTML, CSS e JavaScript, sem dependênci
 manifest.webmanifest, sw.js   instalação no ecrã inicial e abertura offline
 fonts/archivo.woff2           tipo de letra Archivo (licença OFL, em fonts/OFL.txt)
 icons/                        ícones da aplicação
+marca/                        logotipo Prisma Capital Imóveis (SVG e PNG)
 ```
 
 O script lê os códigos das categorias (trimestres, tipologias, etc.) a partir dos metadados de cada indicador, por isso não precisa de ser alterado quando o INE publica um trimestre novo. Antes de gravar, confirma que o resultado não está incompleto; se falhar, os dados anteriores ficam como estavam.

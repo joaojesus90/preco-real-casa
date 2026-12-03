@@ -1,5 +1,5 @@
 // Guarda a página para abrir offline; os dados vêm sempre da rede quando há ligação.
-const CACHE = 'preco-real-v2';
+const CACHE = 'preco-real-v3';
 const BASE = ['./', 'index.html', 'fonts/archivo.woff2', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
