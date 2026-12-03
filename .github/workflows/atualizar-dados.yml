@@ -1,0 +1,38 @@
+name: Atualizar dados do INE
+
+on:
+  schedule:
+    - cron: "17 6 28 * *"   # dia 28 de cada mês, 06:17 UTC
+  workflow_dispatch: {}      # permite correr à mão (Actions > Run workflow)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-dados
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Testes
+        run: python -m pytest -q
+      - name: Recolher dados do INE
+        run: python -m scripts.atualizar_dados data
+      - name: Gravar se houver alterações
+        run: |
+          if git diff --quiet -- data/precos.json && git ls-files --error-unmatch data/precos.json >/dev/null 2>&1; then
+            echo "Sem alterações nos dados."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/precos.json
+          git commit -m "Dados do INE atualizados ($(date -u +%Y-%m-%d))"
+          git push
