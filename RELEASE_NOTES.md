@@ -1,4 +1,4 @@
-# Preço Real da Casa, versão 1.0
+# Preço Real da Casa, versão 1.1
 
 *Dezembro de 2026*
 
@@ -17,19 +17,21 @@ Fomos ver as alternativas pagas. A Casafari, para Portugal, usa exatamente estes
 
 ## Como usar
 
-1. Escolhe o **concelho** e, se existir, a **freguesia**.
+Foi pensada primeiro para o telemóvel. No iPhone, abre no Safari e escolhe Partilhar › Adicionar ao ecrã principal; no Android, o Chrome sugere instalar. Fica como uma aplicação, com ícone próprio.
+
+1. Escreve o nome da **freguesia** ou do **concelho** (não é preciso acentos, "sao domingos" encontra São Domingos de Benfica).
 2. Escreve a **área bruta privativa** que está na caderneta predial.
 3. Escolhe se a casa é **usada** ou **nova**.
 4. Se quiseres, indica a **tipologia** e o **preço pedido** pelo vendedor.
 
 A página mostra:
 
-- ✅ o preço mediano por m² na zona e o valor de referência em euros para essa área;
-- ✅ quanto o preço pedido está acima ou abaixo dessa referência;
-- ✅ onde fica dentro do concelho (a faixa onde estão metade das vendas);
-- ✅ a evolução nos últimos dois anos e quantas casas se venderam;
+- ✅ em grande, quanto o preço pedido está acima ou abaixo da mediana das escrituras;
+- ✅ uma fita métrica com o preço pedido, a mediana da zona e a faixa onde estão metade das vendas do concelho;
+- ✅ o valor de referência em euros para essa área;
+- ✅ a evolução nos últimos dois anos (arrasta o dedo no gráfico para ver cada trimestre) e quantas casas se venderam;
 - ✅ quanto os bancos estão a avaliar, em média, nesse concelho;
-- ✅ um botão **Copiar resumo**, para colar no WhatsApp ou num email.
+- ✅ o botão **Partilhar análise**, que abre o WhatsApp, o email ou outra aplicação com o resumo e o link.
 
 O endereço da página guarda o que preencheste, por isso podes partilhar o link de uma análise.
 

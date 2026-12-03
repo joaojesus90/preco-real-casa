@@ -40,6 +40,9 @@ scripts/atualizar_dados.py   recolhe os dados do INE e grava data/precos.json
 tests/                        testes com respostas simuladas no formato da API
 .github/workflows/            corre o script no dia 28 de cada mês e grava os dados
 index.html                    a página (HTML, CSS e JavaScript, sem dependências)
+manifest.webmanifest, sw.js   instalação no ecrã inicial e abertura offline
+fonts/archivo.woff2           tipo de letra Archivo (licença OFL, em fonts/OFL.txt)
+icons/                        ícones da aplicação
 ```
 
 O script lê os códigos das categorias (trimestres, tipologias, etc.) a partir dos metadados de cada indicador, por isso não precisa de ser alterado quando o INE publica um trimestre novo. Antes de gravar, confirma que o resultado não está incompleto; se falhar, os dados anteriores ficam como estavam.
