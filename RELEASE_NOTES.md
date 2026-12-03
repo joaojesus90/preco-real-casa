@@ -1,4 +1,4 @@
-# Prisma Capital Imóveis, Preço Real, versão 1.3
+# Prisma Capital Imóveis, Preço Real, versão 1.4
 
 *Dezembro de 2026*
 
@@ -29,6 +29,7 @@ A página mostra:
 - ✅ em grande, quanto o preço pedido está acima ou abaixo da mediana das escrituras;
 - ✅ uma fita métrica com o preço pedido, a mediana da zona e a faixa onde estão metade das vendas do concelho;
 - ✅ o valor de referência em euros para essa área;
+- ✅ um mapa da zona, com a casa marcada e cada freguesia (ou concelho vizinho) pintada conforme o preço mediano, para ver logo se a zona é das mais caras ou das mais baratas à volta;
 - ✅ a evolução nos últimos dois anos (arrasta o dedo no gráfico para ver cada trimestre) e quantas casas se venderam;
 - ✅ quanto os bancos estão a avaliar, em média, nesse concelho;
 - ✅ o botão **Partilhar PDF**, que cria uma análise de uma página com a marca da Prisma Capital e a envia diretamente pelo WhatsApp, email ou outra aplicação (no computador, o PDF é descarregado);

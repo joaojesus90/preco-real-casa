@@ -111,6 +111,17 @@ button,input{font:inherit;color:inherit}
 .legenda{font-size:.82rem;color:var(--muted);margin:0}
 .legenda b{display:inline-block;width:22px;height:12px;background:linear-gradient(var(--fita) 0 55%,var(--tinta) 55%);vertical-align:-1px;margin-right:7px;border-radius:2px}
 
+/* Mapa de calor */
+.mapa{margin-top:30px}
+.mapa h2{font-size:1.05rem;font-weight:800;font-stretch:80%;margin:0 0 2px}
+.mapa p{margin:0;color:var(--muted);font-size:.88rem}
+.mapa .tela{margin-top:10px;border-radius:18px;background:var(--sup);box-shadow:0 0 0 1px var(--line) inset;overflow:hidden;aspect-ratio:1}
+.mapa .tela svg{display:block;width:100%;height:100%}
+.mapa .tela.carrega{animation:pulsa 1.2s ease-in-out infinite alternate}
+@keyframes pulsa{from{opacity:.55}to{opacity:1}}
+.mapa .leg{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.82rem;font-weight:700;font-stretch:80%}
+.mapa .leg i{flex:1;height:10px;border-radius:99px}
+
 /* Factos */
 .factos{margin:26px 0 0;padding:0}
 .factos div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
@@ -221,6 +232,7 @@ footer a{color:inherit}
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="mapa.js"></script>
 <script src="relatorio.js" defer></script>
 <script>
 (() => {
@@ -434,7 +446,8 @@ footer a{color:inherit}
     const zonaNome = B.zona;
     const ped = S.pedido && S.area ? S.pedido / S.area : null;
     const ref = S.area ? arred(B.v * S.area) : null;
-    const trimestre = D.trimestres[r.i];
+    // Período do valor usado: o da tipologia (quando escolhida) ou o da série de usadas/novas
+    const trimestre = usaTip ? D.tipologia.periodo : D.trimestres[r.i];
     let topo;
     if (ped) {
       const dif = (ped / B.v - 1) * 100, cls = dif > 5 ? 'acima' : dif < -5 ? 'abaixo' : '';
@@ -457,7 +470,7 @@ footer a{color:inherit}
     const aval = D.avaliacao_bancaria.valores[r.conc];
     const linhas = [];
     linhas.push(['Mediana por m²' + (usaTip ? ', ' + S.tip : ''), m2(B.v), `${trimestre.replace(/\.º Trimestre de/, '.º trim.')}, últimos 12 meses`]);
-    if (usaTip) linhas.push(['Mediana de todas as tipologias', m2(r.v), `casas ${CASAS[r.cat]}, ${D.geo[r.cod].nome}`]);
+    if (usaTip) linhas.push(['Mediana de todas as tipologias', m2(r.v), `casas ${CASAS[r.cat]}, ${r.cod === S.local ? 'nesta zona' : D.geo[r.cod].nome}`]);
     if (ref && ped) linhas.push(['Referência para ' + nf.format(S.area) + ' m²', eur(ref), 'contra ' + eur(S.pedido) + ' pedidos']);
     if (D.vendas_12m[r.cod]) linhas.push(['Escrituras nos últimos 12 meses', nf.format(D.vendas_12m[r.cod]), 'todas as casas']);
     if (ant) linhas.push(['Variação num ano', pct((r.v / ant - 1) * 100), `casas ${CASAS[r.cat]}, todas as tipologias`]);
@@ -470,6 +483,7 @@ footer a{color:inherit}
     }
 
     out.innerHTML = topo + r.notas.map(n => `<div class="nota">${esc(n)}</div>`).join('') + fita(r, B) +
+      `<section class="mapa" id="mapa"><h2>No mapa</h2><p>A carregar o mapa…</p><div class="tela carrega"></div></section>` +
       `<dl class="factos">${linhas.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}<small>${esc(c)}</small></dd></div>`).join('')}</dl>` +
       grafico(serie) +
       `<details class="saber"><summary>Como ler estes números</summary><ul>
@@ -497,7 +511,7 @@ footer a{color:inherit}
     ].filter(Boolean).join(', ') + '.';
     const difV = ped ? (ped / B.v - 1) * 100 : null;
     MODELO = {
-      zona: zonaNome, data: dataHoje2, pressupostos: pressup, v: B.v, marcador: B.marcador, area: S.area, pedido: S.pedido,
+      zona: $('q').value, data: dataHoje2, pressupostos: pressup, v: B.v, marcador: B.marcador, area: S.area, pedido: S.pedido,
       ped, ref, dif: difV, difTexto: ped ? (Math.abs(difV) < 0.5 ? '0%' : pct(difV)) : '',
       frase: ped ? `${Math.abs(difV) < 0.5 ? 'Igual à mediana' : difV > 0 ? 'Acima da mediana' : 'Abaixo da mediana'} das escrituras de casas ${B.casas} em ${zonaNome}.`
                  : `Mediana das escrituras de casas ${B.casas} em ${zonaNome}.`,
@@ -505,6 +519,7 @@ footer a{color:inherit}
       notas: r.notas, linhas, serie, serieCasas: CASAS[r.cat], trimestres: D.trimestres, url: location.href
     };
     agendarPDF();
+    desenharMapa(S.local);
     resumo = [
       `Prisma Capital Imóveis | Análise de preço: ${zonaNome}`,
       `Mediana das escrituras (casas ${B.casas}, 12 meses até ao ${trimestre}): ${m2(B.v)}`,
@@ -517,6 +532,21 @@ footer a{color:inherit}
   // ---------- Partilha ----------
   function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 1800); }
   async function copiar(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch { toast('Não foi possível copiar'); } }
+  // ---------- Mapa ----------
+  function desenharMapa(local) {
+    const sec = $('mapa'); if (!sec || !window.PrismaMapa) return;
+    window.PrismaMapa.construir(D, local).then(m => {
+      if (S.local !== local || !$('mapa')) return;
+      if (!m) { $('mapa').remove(); return; }
+      const fmt = v => nf.format(v);
+      $('mapa').innerHTML = `<h2>No mapa</h2><p>${esc(m.titulo)}</p>
+        <div class="tela">${window.PrismaMapa.svg(m)}</div>
+        <div class="leg"><span>${fmt(m.legenda.min)}</span><i style="background:linear-gradient(90deg,${window.PrismaMapa.hex(m.legenda.de)},${window.PrismaMapa.hex(m.legenda.ate)})"></i><span>${fmt(m.legenda.max)} €/m²</span></div>
+        <p style="margin-top:6px">${esc(m.legenda.rotulo)}. Zonas a cinzento: o INE não publica valor. Limites: DGT, CAOP.</p>`;
+      if (MODELO) { MODELO.mapa = m; agendarPDF(); }
+    }).catch(() => { const el = $('mapa'); if (el) el.remove(); });
+  }
+
   // ---------- PDF: gerado com antecedência, para a partilha abrir logo ao toque ----------
   let MODELO = null, temporizador = null;
   const PDF = {chave: null, ficheiro: null, promessa: null};

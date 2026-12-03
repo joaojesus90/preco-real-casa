@@ -65,6 +65,42 @@
       poli([[50, 6], [6, 44], [6, 94], [50, 94]], COR.prisma);
       poli([[50, 58], [64, 94], [36, 94]], COR.luz);
     }
+    function mapa(m, B) {
+      const [x0, y0, x1, y1] = m.caixa, S = B.l / (x1 - x0);
+      const P = ([x, yy]) => [B.x + (x - x0) * S, B.y + (y1 - yy) * S];
+      preencher(COR.papel); doc.roundedRect(B.x, B.y, B.l, B.l, 3, 3, 'F');
+      doc.saveGraphicsState();
+      doc.roundedRect(B.x, B.y, B.l, B.l, 3, 3, null); doc.clip(); doc.discardPath();
+      const poli = (anel, estilo) => {
+        const pts = anel.map(P);
+        doc.lines(pts.slice(1).map((q, i) => [q[0] - pts[i][0], q[1] - pts[i][1]]), pts[0][0], pts[0][1], [1, 1], estilo, true);
+      };
+      m.formas.forEach(f => {
+        preencher(f.cor);
+        if (f.sel) traco(COR.tinta, 0.55); else traco([255, 255, 255], 0.18);
+        f.aneis.forEach(a => poli(a, 'FD'));
+      });
+      if (m.contorno) { traco(COR.tinta, 0.25); m.contorno.forEach(a => poli(a, 'S')); }
+      (m.etiquetas || []).forEach(e => { const [ex, ey] = P(e.p); fonte('condsemi', 5.6); doc.text(e.nome, ex, ey, {align: 'center'}); });
+      if (m.pino) {
+        const [px, py] = P(m.pino);
+        preencher(COR.luz); traco(COR.tinta, 0.35);
+        doc.triangle(px - 1.6, py - 3.2, px + 1.6, py - 3.2, px, py, 'FD');
+        doc.circle(px, py - 4, 2.1, 'FD');
+        preencher(COR.tinta); doc.circle(px, py - 4, 0.7, 'F');
+      }
+      doc.restoreGraphicsState();
+      // Legenda
+      const ly = B.y + B.l + 3.5, passos = 24, lw = B.l - 18;
+      for (let i = 0; i < passos; i++) {
+        const t = i / (passos - 1);
+        preencher(m.legenda.de.map((c, k) => Math.round(c + (m.legenda.ate[k] - c) * t)));
+        doc.rect(B.x + 9 + i * lw / passos, ly, lw / passos + 0.15, 1.8, 'F');
+      }
+      fonte('condsemi', 6.5); doc.text(n(m.legenda.min), B.x, ly + 1.6); doc.text(n(m.legenda.max), B.x + B.l, ly + 1.6, {align: 'right'});
+      fonte('regular', 5.8, COR.nevoa);
+      doc.text(doc.splitTextToSize('Mediana €/m² das escrituras (todas as casas). Limites: DGT, CAOP.', B.l), B.x, ly + 5);
+    }
     function rodape() {
       const pag = doc.getNumberOfPages();
       fonte('regular', 7, COR.nevoa);
@@ -82,13 +118,18 @@
     fonte('regular', 8.5, COR.nevoa); doc.text(M.data, R, 25.5, {align: 'right'});
     traco(COR.risco, 0.3); doc.line(L, 33, R, 33);
 
+    // Mapa no canto superior direito (quando existe)
+    const MAPA = M.mapa ? {x: R - 56, y: 39, l: 56} : null;
+    const WT = MAPA ? W - MAPA.l - 8 : W;
+    if (MAPA) mapa(M.mapa, MAPA);
+
     // Local e pressupostos
     y = 45;
     fonte('cond', 26);
-    const titulo = doc.splitTextToSize(M.zona, W);
+    const titulo = doc.splitTextToSize(M.zona, WT);
     doc.text(titulo, L, y); y += (titulo.length - 1) * 10 + 6.5;
     fonte('regular', 10, COR.nevoa);
-    const sub = doc.splitTextToSize(M.pressupostos, W);
+    const sub = doc.splitTextToSize(M.pressupostos, WT);
     doc.text(sub, L, y); y += sub.length * 4.6 + 6;
 
     // Veredito
@@ -98,15 +139,16 @@
       fonte('cond', 60, cor); doc.text(M.difTexto, L - 1, y);
       const larg = doc.getTextWidth(M.difTexto);
       fonte('semi', 12.5);
-      const frase = doc.splitTextToSize(M.frase, W - larg - 8);
+      const frase = doc.splitTextToSize(M.frase, WT - larg - 6);
       doc.text(frase, L + larg + 6, y - 13);
       y += 7;
     } else {
       fonte('regular', 11, COR.nevoa); doc.text(M.ref ? `Valor de referência para ${n(M.area)} m²` : 'Mediana das escrituras por m²', L, y); y += 22;
       fonte('cond', 66); const big = M.ref ? `${n(M.ref / 1000)} mil €` : `${n(M.v)} €/m²`; doc.text(big, L - 1, y);
-      y += 6; fonte('semi', 11.5); const f = doc.splitTextToSize(M.frase, W); doc.text(f, L, y); y += f.length * 5 + 4;
+      y += 6; fonte('semi', 11.5); const f = doc.splitTextToSize(M.frase, WT); doc.text(f, L, y); y += f.length * 5 + 4;
     }
 
+    if (MAPA) y = Math.max(y, MAPA.y + MAPA.l + 11);
     // Três números
     const caixas = M.ped
       ? [['Valor de referência', eur(M.ref)], ['Preço pedido', eur(M.pedido)], ['Diferença', (M.pedido - M.ref > 0 ? '+' : M.pedido - M.ref < 0 ? '−' : '') + eur(Math.abs(M.pedido - M.ref))]]
@@ -114,11 +156,11 @@
     const cw = (W - 8) / 3;
     caixas.forEach(([l, v], i) => {
       const x = L + i * (cw + 4);
-      preencher(i === 0 ? COR.tinta : COR.papel); doc.roundedRect(x, y, cw, 19, 2.5, 2.5, 'F');
-      fonte('regular', 8.5, i === 0 ? [200, 207, 222] : COR.nevoa); doc.text(l, x + 4, y + 6.5);
-      fonte('cond', 17, i === 0 ? [255, 255, 255] : COR.tinta); doc.text(v, x + 4, y + 15);
+      preencher(i === 0 ? COR.tinta : COR.papel); doc.roundedRect(x, y, cw, 17, 2.5, 2.5, 'F');
+      fonte('regular', 8.5, i === 0 ? [200, 207, 222] : COR.nevoa); doc.text(l, x + 4, y + 5.8);
+      fonte('cond', 16, i === 0 ? [255, 255, 255] : COR.tinta); doc.text(v, x + 4, y + 13.4);
     });
-    y += 19 + 14;
+    y += 17 + 12;
 
     // A fita métrica
     espaco(40);
@@ -151,13 +193,13 @@
       preencher(COR.luz); doc.rect(L, y + 1.2, 6, 2.2, 'F'); preencher(COR.tinta); doc.rect(L, y + 3.4, 6, 1.2, 'F');
       fonte('regular', 8.5, COR.nevoa);
       const leg = doc.splitTextToSize(`Metade das casas vendidas em ${M.concelho} em ${M.qPeriodo} custou entre ${n(M.q[0])} €/m² e ${n(M.q[2])} €/m² (novas e usadas). Valores na fita em €/m².`, W - 9);
-      doc.text(leg, L + 9, y + 4); y += leg.length * 3.8 + 7;
+      doc.text(leg, L + 9, y + 4); y += leg.length * 3.8 + 5;
     }
     M.notas.forEach(t => {
       fonte('regular', 8.5); const l = doc.splitTextToSize(t, W - 8);
       espaco(l.length * 3.8 + 6);
       preencher(COR.luzClara); doc.roundedRect(L, y, W, l.length * 3.8 + 4.5, 2, 2, 'F');
-      doc.text(l, L + 4, y + 5); y += l.length * 3.8 + 8;
+      doc.text(l, L + 4, y + 5); y += l.length * 3.8 + 6.5;
     });
 
     // Parte de baixo: valores à esquerda, evolução e notas à direita (uma só página, sempre que cabe)
@@ -175,14 +217,14 @@
       linhasF.forEach(([a, b, c]) => {
         fonte('regular', 7.3, COR.nevoa);
         const sub = doc.splitTextToSize(c, w * 0.62);
-        const h = 8.2 + (sub.length - 1) * 3;
+        const h = 7.8 + (sub.length - 1) * 2.9;
         if (!medir) {
           traco(COR.risco, 0.25); doc.line(x, yy, x + w, yy);
           fonte('regular', 9, COR.nevoa); doc.text(doc.splitTextToSize(a, w * 0.46), x, yy + 5.2);
           fonte('condsemi', 11); doc.text(b, x + w, yy + 5.2, {align: 'right'});
           fonte('regular', 7.3, COR.nevoa); doc.text(sub, x + w, yy + 8.6, {align: 'right'});
         }
-        yy += h + 2;
+        yy += h + 1.5;
       });
       return yy;
     }
@@ -217,7 +259,7 @@
       return yy;
     }
 
-    y += 3;
+    y += 1;
     const wE = 94, xD = L + wE + 8, wD = R - xD;
     const altE = factos(L, wE, y, true), altD = comoLer(xD, wD, evolucao(xD, wD, y, true) + 2, true);
     if (Math.max(altE, altD) <= FUNDO) {

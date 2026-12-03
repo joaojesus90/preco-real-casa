@@ -45,6 +45,9 @@ fonts/archivo.woff2           tipo de letra Archivo (licença OFL, em fonts/OFL.
 icons/                        ícones da aplicação
 marca/                        logotipo Prisma Capital Imóveis (SVG e PNG)
 relatorio.js                  relatório PDF gerado no telemóvel (jsPDF, em vendor/)
+mapa.js                       mapa de calor da zona (SVG na página, vetorial no PDF)
+scripts/gerar_mapas.py        gera data/mapa/ a partir da CAOP (corre-se uma vez)
+data/mapa/                    limites simplificados de concelhos e freguesias
 fonts/pdf/                    instâncias estáticas do Archivo para o PDF
 ```
 
@@ -63,6 +66,15 @@ python -m http.server 8000     # abrir http://localhost:8000
 
 1. Settings › Pages › Source: **Deploy from a branch**, branch `main`, pasta `/ (root)`.
 2. Actions › **Atualizar dados do INE** › Run workflow (a primeira vez, para gerar os dados).
+
+## Mapas
+
+Os limites de concelhos e freguesias vêm da Carta Administrativa Oficial de Portugal (CAOP), da Direção-Geral do Território, em GeoJSON ([nmota/caop_GeoJSON](https://github.com/nmota/caop_GeoJSON)). Usa-se a versão anterior à reposição de freguesias de 2025 (Lei 25-A/2025), porque é essa a geografia das estatísticas do INE: as 369 freguesias do continente e as 10 do Funchal com preços publicados têm todas limite correspondente. Para regenerar:
+
+```bash
+pip install shapely
+python -m scripts.gerar_mapas /caminho/para/caop_GeoJSON
+```
 
 ## Licença dos dados
 
