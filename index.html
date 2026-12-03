@@ -214,7 +214,7 @@
     if (concMed && fregCod && r.cod !== concCod) html += `<div class="kpi"><div class="v">${m2(concMed)}</div><div class="l">Mediana do concelho (${esc(D.geo[concCod].nome)})</div></div>`;
     if (yoy != null) html += `<div class="kpi"><div class="v">${pct(yoy)}</div><div class="l">Variação face ao mesmo trimestre do ano anterior</div></div>`;
     if (vendas) html += `<div class="kpi"><div class="v">${nf.format(vendas)}</div><div class="l">Vendas registadas nos últimos 12 meses (${esc(nomeZona)}, todas as casas)</div></div>`;
-    if (tip && tipVals[tip] != null) html += `<div class="kpi"><div class="v">${m2(tipVals[tip])}</div><div class="l">Mediana ${esc(tip)}, ${esc(tipZona)} (${esc(D.tipologia.periodo)})${temArea ? ' · ' + eur(arred(tipVals[tip] * area)) : ''}</div></div>`;
+    if (tip && tipVals[tip] != null) html += `<div class="kpi"><div class="v">${m2(tipVals[tip])}</div><div class="l">Mediana ${esc(tip)}, todas as casas, ${esc(tipZona)} (12 meses até ao ${esc(D.tipologia.periodo)})${temArea ? ' · ' + eur(arred(tipVals[tip] * area)) : ''}</div></div>`;
     html += '</div></section>';
 
     if (q) {
