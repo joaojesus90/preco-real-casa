@@ -129,3 +129,19 @@ def test_erro_do_ine_e_propagado(monkeypatch):
     monkeypatch.setattr(ad, "_get_json", lambda *a, **k: [{"Sucesso": {"Falso": [{"Msg": "Indicador inexistente"}]}}])
     with pytest.raises(RuntimeError, match="Indicador inexistente"):
         ad.obter_metadados("9999999")
+
+
+def test_categorias_aceita_lista_de_dimensoes():
+    meta = {"Dimensoes": {"Categoria_Dim": [
+        {"Dim_Num1": [{"cat_id": "S5A20261", "categ_cod": "S5A20261", "categ_dsg": "1.º T", "categ_ord": "1"},
+                      {"cat_id": "S5A20262", "categ_cod": "S5A20262", "categ_dsg": "2.º T", "categ_ord": "2"}]},
+        {"Dim_Num2": [{"cat_id": "PT", "categ_cod": "PT", "categ_dsg": "Portugal", "categ_ord": "1", "categ_nivel": "1"}]},
+    ]}}
+    c = ad.categorias(meta)
+    assert [x["cat_id"] for x in c["1"]] == ["S5A20261", "S5A20262"]
+    assert c["2"][0]["categ_dsg"] == "Portugal"
+
+
+def test_categorias_explica_estrutura_desconhecida():
+    with pytest.raises(RuntimeError, match="Estrutura de metadados inesperada"):
+        ad.categorias({"Dimensoes": {"Categoria_Dim": {"x": 1}}})

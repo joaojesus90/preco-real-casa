@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -88,15 +89,36 @@ def obter_metadados(varcd: str) -> dict:
 def categorias(meta: dict) -> dict[str, list[dict]]:
     """Devolve {dim_num: [categoria, ...]} ordenado por categ_ord.
 
-    Categoria_Dim é um objeto com chaves compostas (Dim_Num{n}_{cat_id});
-    cada valor é uma lista com um objeto de categoria.
+    O INE não é consistente na forma de Categoria_Dim (objeto com chaves
+    Dim_Num{n}_{cat_id}, listas aninhadas, etc.), por isso percorremos a
+    estrutura e reconhecemos as categorias pelos campos que têm. A dimensão
+    vem de 'dim_num' quando existe, ou do nome da chave/contentor pai.
     """
     cats: dict[str, list[dict]] = {}
-    bruto = meta["Dimensoes"]["Categoria_Dim"]
-    itens = bruto.values() if isinstance(bruto, dict) else bruto
-    for entradas in itens:
-        for c in (entradas if isinstance(entradas, list) else [entradas]):
-            cats.setdefault(str(c["dim_num"]), []).append(c)
+
+    def dim_da_chave(k: str):
+        m = re.match(r"(?i)dim_?num_?(\d+)", k)
+        return m.group(1) if m else (k if re.fullmatch(r"\d+", k) else None)
+
+    def percorrer(no, dica):
+        if isinstance(no, dict):
+            if ("cat_id" in no or "categ_cod" in no) and "categ_dsg" in no:
+                dim = str(no.get("dim_num") or dica or "")
+                cats.setdefault(dim, []).append(no)
+                return
+            if "dim_num" in no:
+                dica = str(no["dim_num"])
+            for k, v in no.items():
+                percorrer(v, dim_da_chave(str(k)) or dica)
+        elif isinstance(no, list):
+            for x in no:
+                percorrer(x, dica)
+
+    dims = meta.get("Dimensoes", {})
+    percorrer(dims.get("Categoria_Dim", dims), None)
+    if "1" not in cats:
+        amostra = json.dumps(dims, ensure_ascii=False)[:2000]
+        raise RuntimeError(f"Estrutura de metadados inesperada. Dimensões: {sorted(cats)}. Amostra: {amostra}")
     for lista in cats.values():
         lista.sort(key=lambda c: int(c.get("categ_ord") or 0))
     return cats
@@ -135,7 +157,10 @@ def valor_numerico(linha: dict) -> float | None:
 def construir_geografia(meta_mediana: dict) -> dict:
     """Concelhos (nível 5) e freguesias (nível 6) do indicador principal."""
     geo = {}
-    for c in categorias(meta_mediana)["2"]:
+    cats = categorias(meta_mediana)
+    if "2" not in cats:
+        raise RuntimeError(f"Metadados sem dimensão geográfica: {sorted(cats)}")
+    for c in cats["2"]:
         nivel = str(c.get("categ_nivel"))
         codigo = c.get("categ_cod") or c.get("cat_id")
         if nivel == "5":
