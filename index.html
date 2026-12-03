@@ -345,10 +345,10 @@ footer a{color:inherit}
   }
 
   // ---------- Desenho ----------
-  function fita(r) {
+  function fita(r, B) {
     const q = D.quartis_concelho.valores[r.conc];
     const ped = S.pedido && S.area ? S.pedido / S.area : null;
-    const vals = [r.v, ped, q && q[0], q && q[2]].filter(Boolean);
+    const vals = [B.v, ped, q && q[0], q && q[2]].filter(Boolean);
     let lo = Math.min(...vals) * 0.82, hi = Math.max(...vals) * 1.1;
     const passo = (hi - lo) > 3000 ? 1000 : 500;
     lo = Math.floor(lo / passo) * passo; hi = Math.ceil(hi / passo) * passo;
@@ -357,9 +357,9 @@ footer a{color:inherit}
     const t50 = (passo / (hi - lo) * 100) + '%', t10 = (passo / 5 / (hi - lo) * 100) + '%';
     let esc_ = '';
     for (let v = lo + passo; v < hi; v += passo) esc_ += `<span class="esc" style="left:${p(v)}%">${nf.format(v)}</span>`;
-    const zona = r.cod === S.local ? (D.geo[r.cod].tipo === 'freguesia' ? 'mediana da freguesia' : 'mediana do concelho') : 'mediana do concelho';
+    const zona = B.marcador;
     return `<div class="fita${ped ? '' : ' sem-pedido'}" style="--t50:${t50};--t10:${t10}">
-      <div class="mk med${alinh(r.v)}" style="left:${p(r.v)}%"><span class="v">${nf.format(r.v)}</span><span class="l">${zona}</span></div>
+      <div class="mk med${alinh(B.v)}" style="left:${p(B.v)}%"><span class="v">${nf.format(B.v)}</span><span class="l">${zona}</span></div>
       <div class="tape" role="img" aria-label="Escala de preços por metro quadrado">${esc_}
         ${q ? `<div class="faixa" style="left:${p(q[0])}%;width:${p(q[2]) - p(q[0])}%"></div>` : ''}</div>
       ${ped ? `<div class="mk ped${alinh(ped)}" style="left:${p(ped)}%"><span class="v">${nf.format(ped)}</span><span class="l">pedido</span></div>` : ''}
@@ -418,38 +418,50 @@ footer a{color:inherit}
       out.innerHTML = '<div class="vazio"><strong>Sem valor publicado</strong>O INE só publica a mediana quando há pelo menos 33 vendas no período. Experimenta o concelho.</div>';
       $('barra').classList.remove('visivel'); return;
     }
-    const zonaNome = r.cod === S.local ? $('q').value : D.geo[r.cod].nome;
+    // Base de comparação: a tipologia escolhida, quando o INE a publica; senão, todas as tipologias.
+    const [tv, tcod] = tipologias();
+    const usaTip = !!S.tip && tv[S.tip] != null;
+    const nivel = cod => D.geo[cod].tipo === 'freguesia' ? 'da freguesia' : 'do concelho';
+    const B = usaTip
+      ? {v: tv[S.tip], casas: `${S.tip} (novas e usadas)`, zona: tcod === S.local ? $('q').value : D.geo[tcod].nome,
+         marcador: `mediana ${S.tip} ${nivel(tcod)}`}
+      : {v: r.v, casas: CASAS[r.cat], zona: r.cod === S.local ? $('q').value : D.geo[r.cod].nome,
+         marcador: `mediana ${nivel(r.cod)}`};
+    if (usaTip) {
+      r.notas = [`O INE publica a tipologia sem separar casas novas e usadas, por isso este valor inclui as duas.` +
+        (tcod !== S.local ? ' Não há valor por tipologia nesta freguesia: uso o do concelho.' : '')];
+    }
+    const zonaNome = B.zona;
     const ped = S.pedido && S.area ? S.pedido / S.area : null;
-    const ref = S.area ? arred(r.v * S.area) : null;
+    const ref = S.area ? arred(B.v * S.area) : null;
     const trimestre = D.trimestres[r.i];
     let topo;
     if (ped) {
-      const dif = (ped / r.v - 1) * 100, cls = dif > 5 ? 'acima' : dif < -5 ? 'abaixo' : '';
+      const dif = (ped / B.v - 1) * 100, cls = dif > 5 ? 'acima' : dif < -5 ? 'abaixo' : '';
       const sentido = Math.abs(dif) < 0.5 ? 'igual à mediana' : dif > 0 ? 'acima da mediana' : 'abaixo da mediana';
       topo = `<p class="veredito">O preço pedido está</p>
         <span class="numero ${cls}">${Math.abs(dif) < 0.5 ? '0%' : pct(dif)}</span>
-        <p class="frase">${sentido} das escrituras de casas ${CASAS[r.cat]} em ${esc(zonaNome)}.</p>`;
+        <p class="frase">${sentido} das escrituras de casas ${esc(B.casas)} em ${esc(zonaNome)}.</p>`;
     } else if (ref) {
       topo = `<p class="veredito">Valor de referência para ${nf.format(S.area)} m²</p>
         <span class="numero">${nf.format(ref / 1000)}<small>mil €</small></span>
-        <p class="frase">Mediana das escrituras de casas ${CASAS[r.cat]} em ${esc(zonaNome)}. Indica o preço pedido para comparar.</p>`;
+        <p class="frase">Mediana das escrituras de casas ${esc(B.casas)} em ${esc(zonaNome)}. Indica o preço pedido para comparar.</p>`;
     } else {
-      topo = `<p class="veredito">Mediana das escrituras de casas ${CASAS[r.cat]}</p>
-        <span class="numero">${nf.format(r.v)}<small>€/m²</small></span>
+      topo = `<p class="veredito">Mediana das escrituras de casas ${esc(B.casas)}</p>
+        <span class="numero">${nf.format(B.v)}<small>€/m²</small></span>
         <p class="frase">Em ${esc(zonaNome)}. Indica a área da caderneta para ver o valor em euros.</p>`;
     }
 
     const serie = r.serie, [ant] = [serie[r.i - 4]];
-    const [tv, tcod] = tipologias();
     const concMed = r.cod !== r.conc && D.mediana[r.conc] ? ultimo(D.mediana[r.conc][r.cat])[0] : null;
     const aval = D.avaliacao_bancaria.valores[r.conc];
     const linhas = [];
-    linhas.push(['Mediana por m²', m2(r.v), `${trimestre.replace(/\.º Trimestre de/, '.º trim.')}, últimos 12 meses`]);
+    linhas.push(['Mediana por m²' + (usaTip ? ', ' + S.tip : ''), m2(B.v), `${trimestre.replace(/\.º Trimestre de/, '.º trim.')}, últimos 12 meses`]);
+    if (usaTip) linhas.push(['Mediana de todas as tipologias', m2(r.v), `casas ${CASAS[r.cat]}, ${D.geo[r.cod].nome}`]);
     if (ref && ped) linhas.push(['Referência para ' + nf.format(S.area) + ' m²', eur(ref), 'contra ' + eur(S.pedido) + ' pedidos']);
     if (D.vendas_12m[r.cod]) linhas.push(['Escrituras nos últimos 12 meses', nf.format(D.vendas_12m[r.cod]), 'todas as casas']);
-    if (ant) linhas.push(['Variação num ano', pct((r.v / ant - 1) * 100), 'mesmo trimestre do ano anterior']);
+    if (ant) linhas.push(['Variação num ano', pct((r.v / ant - 1) * 100), `casas ${CASAS[r.cat]}, todas as tipologias`]);
     if (concMed) linhas.push(['Mediana do concelho', m2(concMed), D.geo[r.conc].nome]);
-    if (S.tip && tv[S.tip] != null) linhas.push(['Mediana ' + S.tip, m2(tv[S.tip]) + (S.area ? ', ' + eur(arred(tv[S.tip] * S.area)) : ''), 'novas e usadas, ' + (tcod === S.local ? 'nesta freguesia' : 'no concelho')]);
     if (aval) {
       const per = `${D.geo[r.conc].nome}, ${D.avaliacao_bancaria.periodo.toLowerCase()}`;
       const tipos = ['Apartamentos', 'Moradias'].filter(k => aval[k] != null);
@@ -457,7 +469,7 @@ footer a{color:inherit}
         .forEach(k => linhas.push(['Avaliação bancária, ' + k.toLowerCase(), m2(aval[k]), per]));
     }
 
-    out.innerHTML = topo + r.notas.map(n => `<div class="nota">${esc(n)}</div>`).join('') + fita(r) +
+    out.innerHTML = topo + r.notas.map(n => `<div class="nota">${esc(n)}</div>`).join('') + fita(r, B) +
       `<dl class="factos">${linhas.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}<small>${esc(c)}</small></dd></div>`).join('')}</dl>` +
       grafico(serie) +
       `<details class="saber"><summary>Como ler estes números</summary><ul>
@@ -476,9 +488,9 @@ footer a{color:inherit}
 
     resumo = [
       `Prisma Capital Imóveis | Análise de preço: ${zonaNome}`,
-      `Mediana das escrituras (casas ${CASAS[r.cat]}, 12 meses até ao ${trimestre}): ${m2(r.v)}`,
+      `Mediana das escrituras (casas ${B.casas}, 12 meses até ao ${trimestre}): ${m2(B.v)}`,
       ref ? `Referência para ${nf.format(S.area)} m²: ${eur(ref)}` : null,
-      ped ? `Pedido: ${eur(S.pedido)} (${m2(ped)}), ${pct((ped / r.v - 1) * 100)} face à mediana` : null,
+      ped ? `Pedido: ${eur(S.pedido)} (${m2(ped)}), ${pct((ped / B.v - 1) * 100)} face à mediana` : null,
       'Fonte: INE, escrituras de compra e venda'
     ].filter(Boolean).join('\n');
   }

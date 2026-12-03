@@ -39,6 +39,7 @@ O endereço da página guarda o que preencheste, por isso podes partilhar o link
 ## O que tens de ter em conta
 
 - 🟡 É o valor **típico da zona**, não o valor daquela casa. Andar, vista, estado, garagem e exposição solar podem mudar o preço bastante.
+- 🟡 Se escolheres uma tipologia (T2, T3…), o valor de referência passa a ser o dessa tipologia. O INE não separa aí casas novas e usadas, por isso esse valor inclui as duas.
 - 🟡 O valor de escritura às vezes fica **abaixo do que foi realmente pago**, sobretudo em compras sem crédito.
 - 🟡 O INE só publica um valor quando há pelo menos **33 vendas**. Em freguesias pequenas, a página usa o valor do concelho e avisa.
 - 🟡 Há freguesias só nas zonas maiores (Grande Lisboa, Península de Setúbal, Porto, Algarve e concelhos com mais de 100 mil habitantes). Nos outros concelhos aparece o valor do concelho.
